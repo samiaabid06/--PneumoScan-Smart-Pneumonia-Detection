@@ -1,0 +1,19 @@
+# Python 3.11 or newer. For NVIDIA GPU training see "Installation" in README.md.
+
+# Model and evaluation
+torch>=2.6
+torchvision>=0.21
+numpy>=2.0
+scipy>=1.13
+scikit-learn>=1.5
+matplotlib>=3.9
+Pillow>=10.4
+
+# Application
+Flask>=3.0,<4
+waitress>=3.0,<4
+python-dotenv>=1.0
+reportlab>=4.0
+
+# Tests
+pytest>=8.0

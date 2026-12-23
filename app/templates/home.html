@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% import "base.html" as ui %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Pneumonia classification for chest X-rays, with the evidence shown</h1>
+    <p>PneumoScan runs a fine-tuned convolutional network on a frontal chest X-ray, reports how sure it is, and highlights the regions that influenced it.</p>
+    <div class="actions">
+      <a class="button primary" href="{{ url_for('analyze') }}">{{ ui.icon("upload") }}Analyse an X-ray</a>
+      <a class="button" href="{{ url_for('performance') }}">See how it performs</a>
+    </div>
+  </div>
+  {% if evaluation %}
+  <figure>
+    <img src="{{ url_for('report_file', name='evaluation/grad_cam_examples.png') }}" alt="Test X-rays above their Grad-CAM overlays, for correct predictions and for mistakes">
+    <figcaption>Images from the test set, including mistakes. Top: X-ray. Bottom: Grad-CAM overlay.</figcaption>
+  </figure>
+  {% endif %}
+</section>
+
+<section>
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><h3>1. Check the image</h3><p>The file is validated, converted to greyscale and resized exactly as in training.</p></li>
+    <li><h3>2. Classify</h3><p>{{ model_name or "The network" }}, pretrained on ImageNet and fine-tuned on chest X-rays, scores the image.</p></li>
+    <li><h3>3. Calibrate</h3><p>The score becomes a probability. Scores in an unreliable range are reported as uncertain.</p></li>
+    <li><h3>4. Explain</h3><p>Grad-CAM shows which regions pushed the model towards its answer.</p></li>
+  </ol>
+</section>
+
+<section class="grid three">
+  <div class="card"><h3>It can say “uncertain”</h3><p class="muted">When a score falls where the model was unreliable on validation images, you are told so instead of getting a forced answer.</p></div>
+  <div class="card"><h3>Measured on unseen images</h3><p class="muted">{% if evaluation %}On {{ evaluation.test.counts.normal + evaluation.test.counts.pneumonia }} test images, sensitivity was {{ ui.pct(evaluation.test.metrics.recall) }} and specificity {{ ui.pct(evaluation.test.metrics.specificity) }}.{% else %}Results appear here after the evaluation script has been run.{% endif %}</p></div>
+  <div class="card"><h3>Images stay in memory</h3><p class="muted">Uploads are not written to disk. The latest few results are held in memory so you can download a PDF summary.</p></div>
+</section>
+
+<div class="notice warn">{{ ui.icon("alert") }}<p><strong>Not for clinical use.</strong> The training images come from children aged one to five at one hospital. Results for other patients, other scanners or other lung conditions are unknown. A qualified clinician must interpret any real X-ray.</p></div>
+{% endblock %}

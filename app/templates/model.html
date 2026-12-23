@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% import "base.html" as ui %}
+{% block title %}Model{% endblock %}
+{% block content %}
+<div class="head"><h1>Model information</h1><p>What the network is, how it was trained and where it falls short.</p></div>
+{% if not (evaluation and selection) %}
+<div class="card empty">{{ ui.icon("image") }}<h2>No model has been selected</h2><p>Run <code>python scripts/select_model.py</code> and <code>python scripts/evaluate.py</code> first.</p></div>
+{% else %}
+{% set r = selection.record %}{% set c = r.config %}{% set rule = evaluation.model.decision_rule %}
+<section class="grid two">
+  <div class="card"><h2>Architecture</h2><dl class="facts">
+    <dt>Backbone</dt><dd>{{ evaluation.model.name }}, pretrained on ImageNet</dd>
+    <dt>Parameters</dt><dd>{{ "{:,}".format(evaluation.model.parameters) }}</dd>
+    <dt>Input</dt><dd>Greyscale image resized to 224 × 224, repeated over three channels, ImageNet normalisation</dd>
+    <dt>Head</dt><dd>Dropout ({{ c.dropout }}) and one linear layer with a single output</dd>
+    <dt>Explanation</dt><dd>Grad-CAM on the last convolutional block</dd>
+    <dt>Checkpoint</dt><dd><code>{{ evaluation.model.sha256[:16] }}</code> (SHA-256, first 16 characters)</dd></dl></div>
+  <div class="card"><h2>Decision rule</h2><p>All three values were fitted on validation images and altered copies of them, never on test images.</p><dl class="facts">
+    <dt>Temperature</dt><dd>{{ "%.2f" | format(rule.temperature) }}. Divides the raw output so that probabilities match observed frequencies.</dd>
+    <dt>Threshold</dt><dd>{{ ui.pct(rule.threshold) }}. Maximises sensitivity plus specificity.</dd>
+    <dt>Uncertain band</dt><dd>{{ ui.pct(rule.uncertain_band[0]) }} to {{ ui.pct(rule.uncertain_band[1]) }}. No threshold in this range gives both 99% sensitivity and 99% specificity.</dd></dl></div>
+</section>
+<section>
+  <h2>Transfer learning and fine-tuning</h2>
+  <p>An ImageNet backbone already detects edges, textures and shapes. Training happens in two stages so that the new head does not disturb those features while it is still random.</p>
+  <div class="grid two">
+    <div class="card"><h3>Stage 1: feature extraction</h3><p>The whole backbone is frozen, including its batch-norm statistics. Only the head is trained, for up to {{ c.head_epochs }} epochs at a learning rate of {{ c.head_learning_rate }}.</p></div>
+    <div class="card"><h3>Stage 2: fine-tuning</h3><p>The {{ c.unfreeze_blocks }} deepest backbone blocks are unfrozen and trained at {{ c.backbone_learning_rate }}, while the head continues at {{ "%g" | format(c.head_learning_rate / 10) }}. Training stops after {{ c.patience }} epochs without a better validation loss. The kept weights come from epoch {{ r.best_epoch }}, in stage {{ r.best_stage }}.</p></div>
+  </div>
+  <div class="card" style="margin-top:1.25rem"><h3>Did the weights really change?</h3>
+    <p>Size of the change in each block compared with its starting weights. Frozen blocks must show exactly zero.</p>
+    <div class="scroll"><table><thead><tr><th>Block</th><th>Relative change</th><th>Status</th></tr></thead><tbody>
+    {%- for block, change in r.relative_weight_change.items() %}<tr><th>{{ block }}</th><td>{{ "%.3f" | format(change * 100) }}%</td><td>{{ "Trained" if change > 0 else "Frozen" }}</td></tr>{% endfor %}</tbody></table></div></div>
+</section>
+<section class="grid two">
+  <div class="card"><h2>Training configuration</h2><dl class="facts">
+    <dt>Optimiser</dt><dd>{{ {"adamw": "AdamW", "sgd": "SGD with momentum"}[c.optimiser] }}, weight decay {{ c.weight_decay }}</dd>
+    <dt>Batch size</dt><dd>{{ c.batch_size }}</dd>
+    <dt>Schedule</dt><dd>{{ "Cosine decay within each stage" if c.cosine_schedule else "Constant learning rate" }}</dd>
+    <dt>Class imbalance</dt><dd>{{ "Loss weighted by class frequency" if c.class_weighting else "No weighting" }}</dd>
+    <dt>Augmentation</dt><dd>{% if c.augment %}Rotation up to 10°, shift and scale up to 10%, brightness and contrast. No mirroring, because it would put the heart on the wrong side. Training images only.{% else %}None{% endif %}</dd>
+    <dt>Seed</dt><dd>{{ c.seed }}</dd>
+    <dt>Hardware</dt><dd>{{ r.environment.device }}, {{ (r.training_seconds / 60) | round(1) }} minutes</dd></dl></div>
+  <div class="card"><h2>Dataset</h2><dl class="facts">
+    <dt>Source</dt><dd>Kermany et al. (2018), chest X-rays of children aged one to five from Guangzhou Women and Children’s Medical Center</dd>
+    {% if eda %}<dt>Images</dt><dd>{{ "{:,}".format(eda.total_images) }}</dd>{% endif %}
+    <dt>Training</dt><dd>{{ "{:,}".format(r.data.train_images) }} ({{ "{:,}".format(r.data.train_normal) }} normal)</dd>
+    <dt>Validation</dt><dd>{{ r.data.validation_images }}, with no patient shared with training</dd>
+    <dt>Test</dt><dd>{{ evaluation.test.counts.normal + evaluation.test.counts.pneumonia }}, the published test folder, unchanged</dd></dl></div>
+</section>
+<section class="card"><h2>Limitations</h2><ul>
+  <li>All images come from young children at one hospital. Performance at other hospitals, on adults or on other equipment has not been measured, so no claim about clinical use is possible.</li>
+  <li>The model only separates “normal” from “pneumonia”. It has no concept of other conditions and will still give an answer for them.</li>
+  <li>For pneumonia predictions the evidence often lies at the edge of the picture instead of the lungs. This points to cues that are unrelated to disease, so check the heatmap and its warning.</li>
+  {% if eda %}<li>The dataset contains shortcuts. A simple model that sees only image size, file size and exposure, never the lungs, reaches a ROC-AUC of {{ "%.2f" | format(eda.shortcut_features["all three"].validation_roc_auc) }} on validation and {{ "%.2f" | format(eda.shortcut_features["all three"].test_roc_auc) }} on test images. The network may use similar cues.</li>{% endif %}
+  <li>Specificity falls from {{ ui.pct(evaluation.validation.metrics.specificity) }} on validation to {{ ui.pct(evaluation.test.metrics.specificity) }} on test images, so the threshold does not transfer perfectly to new data.</li>
+  <li>Separation by patient cannot be fully verified. The dataset has no patient table, so patients are inferred from file names.</li></ul></section>
+{% endif %}
+{% endblock %}

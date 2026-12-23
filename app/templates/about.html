@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% import "base.html" as ui %}
+{% block title %}About{% endblock %}
+{% block content %}
+<div class="head"><h1>About PneumoScan</h1><p>An open, reproducible example of medical image classification, from raw data to a working application.</p></div>
+<section><h2>Purpose</h2>
+<p>PneumoScan shows how a pretrained network can be adapted to chest X-rays and how to report its results honestly: with a separate test set, confidence intervals, visible errors and an option to abstain.</p></section>
+<section><h2>Workflow</h2>
+<ol class="steps">
+  <li><h3>Analyse the data</h3><p><code>scripts/run_eda.py</code> checks balance, quality, duplicates and leakage.</p></li>
+  <li><h3>Train</h3><p><code>scripts/train.py</code> runs the experiments in <code>configs/experiments.toml</code>.</p></li>
+  <li><h3>Select</h3><p><code>scripts/select_model.py</code> picks a model from validation results.</p></li>
+  <li><h3>Evaluate</h3><p><code>scripts/evaluate.py</code> scores the test set and writes the reports.</p></li>
+  <li><h3>Serve</h3><p><code>app/app.py</code> loads the selected model and starts this site.</p></li>
+</ol></section>
+<section class="grid two">
+  <div class="card"><h2>Technical stack</h2><dl class="facts">
+    <dt>Model</dt><dd>PyTorch, torchvision</dd><dt>Metrics</dt><dd>scikit-learn, SciPy, NumPy</dd>
+    <dt>Images</dt><dd>Pillow</dd><dt>Figures</dt><dd>Matplotlib for reports, plain SVG on this site</dd>
+    <dt>Application</dt><dd>Flask, Waitress, HTML, CSS and JavaScript</dd><dt>PDF</dt><dd>ReportLab</dd><dt>Tests</dt><dd>pytest</dd></dl></div>
+  <div class="card"><h2>API</h2><dl class="facts">
+    <dt><code>POST /api/predict</code></dt><dd>Send an image as the form field <code>file</code>. Returns the prediction, probabilities and overlay.</dd>
+    <dt><code>POST /api/report/&lt;id&gt;</code></dt><dd>PDF summary of a recent analysis.</dd>
+    <dt><code>GET /api/metrics</code></dt><dd>Evaluation results as JSON.</dd>
+    <dt><code>GET /api/health</code></dt><dd>Whether the model is loaded.</dd></dl></div>
+</section>
+<section class="card"><h2>Responsible use</h2><ul>
+  <li>PneumoScan is not a medical device. Do not use it to diagnose, to rule out illness or to decide on treatment.</li>
+  <li>Do not upload images that identify a patient.</li>
+  <li>If you are worried about your health, contact a clinician.</li></ul>
+  <p class="muted">Dataset: Kermany, D., Zhang, K., Goldbaum, M. (2018). Labeled Optical Coherence Tomography (OCT) and Chest X-Ray Images for Classification. Mendeley Data. Licence: CC BY 4.0.</p></section>
+{% endblock %}

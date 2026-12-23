@@ -1,0 +1,96 @@
+# Training experiments. Values not listed under a run come from [defaults].
+# Every run is compared on the validation split only.
+
+[split]
+validation_fraction = 0.15
+seed = 42            # fixes which patients are held out, for every run
+# Training images that look almost identical to a test image (see reports/eda/summary.json).
+exclude = [
+    "train/PNEUMONIA/person1126_virus_1853.jpeg",
+    "train/PNEUMONIA/person1127_virus_1854.jpeg",
+    "train/PNEUMONIA/person1579_bacteria_4133.jpeg",
+    "train/PNEUMONIA/person82_virus_154.jpeg",
+]
+
+[defaults]
+architecture = "resnet18"
+pretrained = true
+head_epochs = 4                  # stage 1: frozen backbone
+epochs = 12                      # stage 2: deepest blocks unfrozen
+patience = 4
+unfreeze_blocks = 2              # layer4 and layer3
+batch_size = 32
+optimiser = "adamw"
+head_learning_rate = 1e-3        # stage 2 uses a tenth of this for the head
+backbone_learning_rate = 1e-4
+weight_decay = 1e-4
+cosine_schedule = true
+dropout = 0.2
+augment = true
+class_weighting = true
+
+# --- Baseline: ResNet18 with a frozen backbone, so only the head is trained ---
+[runs.resnet18_baseline]
+head_epochs = 16
+epochs = 0
+
+# --- Reference fine-tuning run; repeated over seeds to measure run-to-run noise ---
+[runs.resnet18]
+
+# --- One change at a time against the reference ---
+[runs.resnet18_lr_3e-5]
+backbone_learning_rate = 3e-5
+
+[runs.resnet18_lr_3e-4]
+backbone_learning_rate = 3e-4
+
+[runs.resnet18_unfreeze1]
+unfreeze_blocks = 1
+
+[runs.resnet18_unfreeze4]
+unfreeze_blocks = 4
+
+[runs.resnet18_batch16]
+batch_size = 16
+
+[runs.resnet18_batch64]
+batch_size = 64
+
+[runs.resnet18_weight_decay_1e-2]
+weight_decay = 1e-2
+
+[runs.resnet18_dropout_0]
+dropout = 0.0
+
+[runs."resnet18_dropout_0.5"]  # quoted: a bare dot would start a nested table
+dropout = 0.5
+
+[runs.resnet18_sgd]
+optimiser = "sgd"
+head_learning_rate = 1e-2
+backbone_learning_rate = 1e-3
+
+[runs.resnet18_constant_lr]
+cosine_schedule = false
+
+[runs.resnet18_no_augment]
+augment = false
+
+[runs.resnet18_no_class_weight]
+class_weighting = false
+
+# --- Other architectures ---
+[runs.efficientnet_b0]
+architecture = "efficientnet_b0"
+unfreeze_blocks = 4              # the last 4 of 9 feature stages, most of the parameters
+
+[runs.resnet50]
+architecture = "resnet50"
+
+# The project's original network, trained from scratch with the new pipeline.
+[runs.simple_cnn]
+architecture = "simple_cnn"
+pretrained = false
+head_epochs = 0
+epochs = 30
+patience = 6

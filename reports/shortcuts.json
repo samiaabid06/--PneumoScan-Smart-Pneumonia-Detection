@@ -1,0 +1,163 @@
+{
+  "file_statistics": {
+    "train": {
+      "bytes_per_pixel_roc_auc": 0.9990364540661161,
+      "normal": {
+        "jpeg_first_coefficient": {
+          "1": 1109,
+          "4": 37
+        },
+        "median_bytes_per_pixel": 0.2532720427894438,
+        "median_aspect": 1.2218615081124946
+      },
+      "pneumonia": {
+        "jpeg_first_coefficient": {
+          "8": 3176,
+          "4": 115
+        },
+        "median_bytes_per_pixel": 0.08044229497354498,
+        "median_aspect": 1.4849428868120458
+      }
+    },
+    "validation": {
+      "bytes_per_pixel_roc_auc": 0.9974950571361549,
+      "normal": {
+        "jpeg_first_coefficient": {
+          "1": 193,
+          "4": 10
+        },
+        "median_bytes_per_pixel": 0.2549408959738276,
+        "median_aspect": 1.2318725099601593
+      },
+      "pneumonia": {
+        "jpeg_first_coefficient": {
+          "8": 572,
+          "4": 16
+        },
+        "median_bytes_per_pixel": 0.07911663990799572,
+        "median_aspect": 1.5
+      }
+    },
+    "test": {
+      "bytes_per_pixel_roc_auc": 0.5561363138286215,
+      "normal": {
+        "jpeg_first_coefficient": {
+          "8": 234
+        },
+        "median_bytes_per_pixel": 0.08218833697124994,
+        "median_aspect": 1.3530994271137573
+      },
+      "pneumonia": {
+        "jpeg_first_coefficient": {
+          "8": 352,
+          "4": 38
+        },
+        "median_bytes_per_pixel": 0.07817824444280917,
+        "median_aspect": 1.5062509767151118
+      }
+    }
+  },
+  "overlap": {
+    "train and validation": {
+      "shared_file_numbers": 0,
+      "shared_number_and_type": 0,
+      "highest_image_correlation": 0.9684795141220093
+    },
+    "train and test": {
+      "shared_file_numbers": 143,
+      "shared_number_and_type": 0,
+      "highest_image_correlation": 0.967831015586853
+    },
+    "validation and test": {
+      "shared_file_numbers": 27,
+      "shared_number_and_type": 0,
+      "highest_image_correlation": 0.9573955535888672
+    }
+  },
+  "simple_probes": {
+    "8 x 8 pixel thumbnail": {
+      "validation": {
+        "roc_auc": 0.9875758185047417,
+        "specificity": 0.8719211822660099
+      },
+      "test": {
+        "roc_auc": 0.8846701731317117,
+        "specificity": 0.3504273504273504
+      }
+    },
+    "4 x 4 pixel thumbnail": {
+      "validation": {
+        "roc_auc": 0.947295667035287,
+        "specificity": 0.7093596059113301
+      },
+      "test": {
+        "roc_auc": 0.875871137409599,
+        "specificity": 0.4658119658119658
+      }
+    },
+    "Outer frame of the picture": {
+      "validation": {
+        "roc_auc": 0.9638416943131932,
+        "specificity": 0.8325123152709359
+      },
+      "test": {
+        "roc_auc": 0.8164584703046243,
+        "specificity": 0.27350427350427353
+      }
+    }
+  },
+  "validation_vs_test_roc_auc": {
+    "normal": 0.9131409875074359,
+    "pneumonia": 0.6437212360289284
+  },
+  "compression_effect_on_validation": {
+    "resnet18_baseline": {
+      "original": {
+        "roc_auc": 0.993917764149995,
+        "sensitivity": 0.9540816326530612,
+        "specificity": 0.9605911330049262
+      },
+      "recompressed": {
+        "roc_auc": 0.9935658992661105,
+        "sensitivity": 0.95578231292517,
+        "specificity": 0.9605911330049262
+      }
+    },
+    "resnet18": {
+      "original": {
+        "roc_auc": 0.9998575784993801,
+        "sensitivity": 0.9914965986394558,
+        "specificity": 0.9950738916256158
+      },
+      "recompressed": {
+        "roc_auc": 0.9998324452933883,
+        "sensitivity": 0.9914965986394558,
+        "specificity": 0.9950738916256158
+      }
+    },
+    "efficientnet_b0": {
+      "original": {
+        "roc_auc": 0.9995727354981402,
+        "sensitivity": 0.9846938775510204,
+        "specificity": 0.9950738916256158
+      },
+      "recompressed": {
+        "roc_auc": 0.9996062464394625,
+        "sensitivity": 0.9846938775510204,
+        "specificity": 0.9950738916256158
+      }
+    },
+    "resnet50": {
+      "original": {
+        "roc_auc": 0.999656512851446,
+        "sensitivity": 0.9931972789115646,
+        "specificity": 0.9901477832512315
+      },
+      "recompressed": {
+        "roc_auc": 0.9995559800274789,
+        "sensitivity": 0.9931972789115646,
+        "specificity": 0.9852216748768473
+      }
+    }
+  }
+}

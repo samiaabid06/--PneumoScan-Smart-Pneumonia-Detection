@@ -1,0 +1,77 @@
+{
+  "run": "resnet18_no_class_weight",
+  "config": {
+    "architecture": "resnet18",
+    "pretrained": true,
+    "seed": 1,
+    "head_epochs": 4,
+    "epochs": 12,
+    "patience": 4,
+    "unfreeze_blocks": 2,
+    "batch_size": 32,
+    "optimiser": "adamw",
+    "head_learning_rate": 0.001,
+    "backbone_learning_rate": 0.0001,
+    "weight_decay": 0.0001,
+    "cosine_schedule": true,
+    "dropout": 0.2,
+    "augment": true,
+    "class_weighting": false
+  },
+  "best_epoch": 12,
+  "best_stage": 2,
+  "relative_weight_change": {
+    "head": 1.732038987977097,
+    "layer4": 0.07426500623032199,
+    "layer3": 0.0768891531550352,
+    "layer2": 0.0,
+    "layer1": 0.0
+  },
+  "epochs_run": 16,
+  "training_seconds": 139,
+  "parameters": 11177025,
+  "decision_rule": {
+    "temperature": 1.1909313567240332,
+    "threshold": 0.8791997538761828,
+    "uncertain_band": [
+      0.5,
+      0.8791997538761828
+    ]
+  },
+  "validation": {
+    "roc_auc": 0.999757045675413,
+    "pr_auc": 0.9999166743058922,
+    "accuracy": 0.9911504424778761,
+    "balanced_accuracy": 0.9940476190476191,
+    "precision": 1.0,
+    "recall": 0.9880952380952381,
+    "specificity": 1.0,
+    "f1": 0.9940119760479041,
+    "loss": 0.019892623648047447,
+    "log_loss": 0.019382125475177776
+  },
+  "data": {
+    "split": {
+      "validation_fraction": 0.15,
+      "seed": 42,
+      "exclude": [
+        "train/PNEUMONIA/person1126_virus_1853.jpeg",
+        "train/PNEUMONIA/person1127_virus_1854.jpeg",
+        "train/PNEUMONIA/person1579_bacteria_4133.jpeg",
+        "train/PNEUMONIA/person82_virus_154.jpeg"
+      ]
+    },
+    "train_images": 4437,
+    "validation_images": 791,
+    "train_normal": 1146,
+    "train_fingerprint": "e129702196362c66",
+    "validation_fingerprint": "84ab181bbf85c3f3"
+  },
+  "environment": {
+    "python": "3.14.3",
+    "torch": "2.11.0+cu126",
+    "torchvision": "0.26.0+cu126",
+    "device": "NVIDIA GeForce RTX 2050"
+  },
+  "finished": "2026-12-23T19:57:15+00:00"
+}

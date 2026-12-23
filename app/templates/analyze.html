@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% import "base.html" as ui %}
+{% block title %}X-ray analysis{% endblock %}
+{% block content %}
+<div class="head"><h1>X-ray analysis</h1><p>Upload one frontal chest X-ray. Remove any patient details from the image first.</p></div>
+<div class="workspace">
+  <div class="card stack">
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept="image/jpeg,image/png,image/webp">
+      {{ ui.icon("upload") }}
+      <strong>Choose an X-ray or drop it here</strong>
+      <span class="small muted">JPEG, PNG or WebP, up to {{ max_upload_mb }} MB</span>
+    </label>
+    <div id="preview" class="stack" hidden>
+      <div class="preview"><img id="preview-image" alt="Selected image"></div>
+      <div class="small muted" id="preview-name" style="overflow-wrap:anywhere"></div>
+      <button class="button" id="remove" type="button">Choose a different image</button>
+    </div>
+    <button class="button primary" id="run" type="button" disabled>Analyse image</button>
+    <p class="small muted">The result is a research output, not a diagnosis.</p>
+  </div>
+
+  <div class="card" aria-live="polite">
+    <div id="state-empty" class="empty">{{ ui.icon("image") }}<h2>No result yet</h2><p>The prediction, its probability and the Grad-CAM overlay will appear here.</p></div>
+    <div id="state-loading" class="empty" hidden><div class="spinner"></div><h2>Analysing the image</h2><p>Running the model and computing the heatmap.</p></div>
+    <div id="state-error" hidden><div class="notice bad" role="alert">{{ ui.icon("alert") }}<p><strong>The image was not analysed.</strong> <span id="error-text"></span></p></div></div>
+    <div id="state-result" hidden>
+      <div class="outcome">
+        <div><span class="muted" id="sub"></span><h2 id="label" tabindex="-1"></h2></div>
+        <div class="number"><span class="muted">Confidence {{ ui.tip("The calibrated probability of the predicted class. It describes the model's certainty, not a patient's risk.") }}</span><b id="confidence"></b></div>
+      </div>
+      <div class="notice warn" id="uncertain" hidden>{{ ui.icon("alert") }}<p><strong>Low confidence.</strong> <span id="uncertain-text"></span></p></div>
+      <div id="warnings"></div>
+      <h3>Class probabilities</h3>
+      <div class="bar-row"><span>Pneumonia</span><div class="track"><div class="fill" id="fill-PNEUMONIA" style="background:var(--pneumonia)"></div><i class="mark" id="threshold-mark"></i></div><span id="value-PNEUMONIA"></span></div>
+      <div class="bar-row"><span>Normal</span><div class="track"><div class="fill" id="fill-NORMAL" style="background:var(--normal)"></div></div><span id="value-NORMAL"></span></div>
+      <p class="small muted" id="threshold-text"></p>
+      <div class="pair">
+        <figure><img id="original" alt="Uploaded X-ray"><figcaption>Uploaded image</figcaption></figure>
+        <figure><img id="overlay" alt="Uploaded X-ray with Grad-CAM heatmap"><figcaption>Grad-CAM overlay</figcaption></figure>
+      </div>
+      <div class="ramp"></div>
+      <div class="ramp-labels"><span>Weak influence</span><span>Strong influence</span></div>
+      <h3>What influenced the model</h3>
+      <p id="explanation"></p>
+      <p class="small muted">Left and right refer to the picture, not to the patient. Grad-CAM helps inspect the model. It is not proof of medical reasoning, and a plausible heatmap does not make the prediction correct.</p>
+      <div class="report-row">
+        <label class="field">Reference for the PDF (optional)<input id="reference" maxlength="80" placeholder="e.g. sample 12"></label>
+        <button class="button" id="download" type="button">{{ ui.icon("download") }}Download PDF</button>
+        <button class="button primary" id="again" type="button">Analyse another image</button>
+      </div>
+      <p class="small" id="report-error" role="alert"></p>
+      <p class="small muted" id="meta"></p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='analyze.js') }}"></script>{% endblock %}

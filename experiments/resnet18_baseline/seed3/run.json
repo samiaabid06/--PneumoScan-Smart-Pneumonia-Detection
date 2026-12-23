@@ -1,0 +1,77 @@
+{
+  "run": "resnet18_baseline",
+  "config": {
+    "architecture": "resnet18",
+    "pretrained": true,
+    "seed": 3,
+    "head_epochs": 16,
+    "epochs": 0,
+    "patience": 4,
+    "unfreeze_blocks": 2,
+    "batch_size": 32,
+    "optimiser": "adamw",
+    "head_learning_rate": 0.001,
+    "backbone_learning_rate": 0.0001,
+    "weight_decay": 0.0001,
+    "cosine_schedule": true,
+    "dropout": 0.2,
+    "augment": true,
+    "class_weighting": true
+  },
+  "best_epoch": 12,
+  "best_stage": 1,
+  "relative_weight_change": {
+    "head": 2.9887130169113556,
+    "layer4": 0.0,
+    "layer3": 0.0,
+    "layer2": 0.0,
+    "layer1": 0.0
+  },
+  "epochs_run": 16,
+  "training_seconds": 108,
+  "parameters": 11177025,
+  "decision_rule": {
+    "temperature": 0.7522970300668692,
+    "threshold": 0.4293717603140311,
+    "uncertain_band": [
+      0.15152823121431166,
+      0.9039323373577256
+    ]
+  },
+  "validation": {
+    "roc_auc": 0.9940350524446231,
+    "pr_auc": 0.9978802223593504,
+    "accuracy": 0.9683944374209861,
+    "balanced_accuracy": 0.9626143560872624,
+    "precision": 0.9828473413379074,
+    "recall": 0.9744897959183674,
+    "specificity": 0.9507389162561576,
+    "f1": 0.9786507258753202,
+    "loss": 0.05533089116215706,
+    "log_loss": 0.09426973892073189
+  },
+  "data": {
+    "split": {
+      "validation_fraction": 0.15,
+      "seed": 42,
+      "exclude": [
+        "train/PNEUMONIA/person1126_virus_1853.jpeg",
+        "train/PNEUMONIA/person1127_virus_1854.jpeg",
+        "train/PNEUMONIA/person1579_bacteria_4133.jpeg",
+        "train/PNEUMONIA/person82_virus_154.jpeg"
+      ]
+    },
+    "train_images": 4437,
+    "validation_images": 791,
+    "train_normal": 1146,
+    "train_fingerprint": "e129702196362c66",
+    "validation_fingerprint": "84ab181bbf85c3f3"
+  },
+  "environment": {
+    "python": "3.14.3",
+    "torch": "2.11.0+cu126",
+    "torchvision": "0.26.0+cu126",
+    "device": "NVIDIA GeForce RTX 2050"
+  },
+  "finished": "2026-12-23T19:25:48+00:00"
+}

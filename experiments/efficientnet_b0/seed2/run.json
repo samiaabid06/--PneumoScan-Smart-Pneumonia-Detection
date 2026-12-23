@@ -1,0 +1,82 @@
+{
+  "run": "efficientnet_b0",
+  "config": {
+    "architecture": "efficientnet_b0",
+    "pretrained": true,
+    "seed": 2,
+    "head_epochs": 4,
+    "epochs": 12,
+    "patience": 4,
+    "unfreeze_blocks": 4,
+    "batch_size": 32,
+    "optimiser": "adamw",
+    "head_learning_rate": 0.001,
+    "backbone_learning_rate": 0.0001,
+    "weight_decay": 0.0001,
+    "cosine_schedule": true,
+    "dropout": 0.2,
+    "augment": true,
+    "class_weighting": true
+  },
+  "best_epoch": 13,
+  "best_stage": 2,
+  "relative_weight_change": {
+    "head": 2.9069291622945594,
+    "features.8": 0.014611857335115334,
+    "features.7": 0.017857624306308544,
+    "features.6": 0.016606651819392568,
+    "features.5": 0.014019826546074967,
+    "features.4": 0.0,
+    "features.3": 0.0,
+    "features.2": 0.0,
+    "features.1": 0.0,
+    "features.0": 0.0
+  },
+  "epochs_run": 16,
+  "training_seconds": 216,
+  "parameters": 4008829,
+  "decision_rule": {
+    "temperature": 0.8435894937388623,
+    "threshold": 0.44381396424881553,
+    "uncertain_band": [
+      0.3986661591757531,
+      0.5
+    ]
+  },
+  "validation": {
+    "roc_auc": 0.9996732683221072,
+    "pr_auc": 0.9998868323436301,
+    "accuracy": 0.9911504424778761,
+    "balanced_accuracy": 0.9924349049964813,
+    "precision": 0.9982847341337907,
+    "recall": 0.9897959183673469,
+    "specificity": 0.9950738916256158,
+    "f1": 0.9940222032450897,
+    "loss": 0.012437996454536915,
+    "log_loss": 0.02584760960704108
+  },
+  "data": {
+    "split": {
+      "validation_fraction": 0.15,
+      "seed": 42,
+      "exclude": [
+        "train/PNEUMONIA/person1126_virus_1853.jpeg",
+        "train/PNEUMONIA/person1127_virus_1854.jpeg",
+        "train/PNEUMONIA/person1579_bacteria_4133.jpeg",
+        "train/PNEUMONIA/person82_virus_154.jpeg"
+      ]
+    },
+    "train_images": 4437,
+    "validation_images": 791,
+    "train_normal": 1146,
+    "train_fingerprint": "e129702196362c66",
+    "validation_fingerprint": "84ab181bbf85c3f3"
+  },
+  "environment": {
+    "python": "3.14.3",
+    "torch": "2.11.0+cu126",
+    "torchvision": "0.26.0+cu126",
+    "device": "NVIDIA GeForce RTX 2050"
+  },
+  "finished": "2026-12-23T18:57:18+00:00"
+}

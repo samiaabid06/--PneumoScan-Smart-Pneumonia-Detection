@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% import "base.html" as ui %}
+{% block title %}Performance{% endblock %}
+{% block content %}
+<div class="head"><h1>Model performance</h1><p>Every figure on this page is read from the output of the training and evaluation scripts.</p></div>
+{% if not evaluation %}
+<div class="card empty">{{ ui.icon("image") }}<h2>No evaluation for this model</h2><p>Run <code>python scripts/evaluate.py</code> to create the results shown here.</p></div>
+{% else %}
+{% set t = evaluation.test %}{% set v = evaluation.validation %}
+<section>
+  <h2>Test results, {{ evaluation.model.name }}</h2>
+  <p class="muted">{{ t.counts.normal }} normal and {{ t.counts.pneumonia }} pneumonia images that were not used for training, model choice or threshold setting. The images come from about {{ t.patients }} patients, inferred from file names. Ranges are 95% intervals from resampling whole patients 2,000 times.</p>
+  <div class="tiles">
+    {%- for key, name, help in [
+      ("recall", "Sensitivity", "Share of pneumonia images the model labels as pneumonia. Also called recall."),
+      ("specificity", "Specificity", "Share of normal images the model labels as normal."),
+      ("precision", "Precision", "Share of pneumonia predictions that are correct. It depends on how common pneumonia is in the test set."),
+      ("f1", "F1 score", "Harmonic mean of precision and sensitivity."),
+      ("accuracy", "Accuracy", "Share of all images labelled correctly."),
+      ("roc_auc", "ROC-AUC", "Chance that a random pneumonia image scores higher than a random normal one. It does not depend on the threshold."),
+      ("pr_auc", "PR-AUC", "Area under the precision-recall curve.")] %}
+    <div class="tile"><div class="label">{{ name }} {{ ui.tip(help) }}</div>
+      <div class="value">{{ "%.3f" | format(t.metrics[key]) if "auc" in key else ui.pct(t.metrics[key]) }}</div>
+      <div class="range">{% set r = t.intervals_95[key] %}{{ "%.3f to %.3f" | format(*r) if "auc" in key else "%.1f to %.1f%%" | format(r[0] * 100, r[1] * 100) }}</div></div>
+    {%- endfor %}
+  </div>
+  <div class="notice">{{ ui.icon("info") }}<p>On the original, unaltered validation images the same model reached {{ ui.pct(v.metrics.recall) }} sensitivity and {{ ui.pct(v.metrics.specificity) }} specificity. The test images differ from the training images in ways that have nothing to do with the lungs, so the test figures are the ones to trust.</p></div>
+  <div class="grid two">
+    <div class="card"><h3>Confusion matrix</h3>
+      {% set c = t.confusion_matrix %}
+      <div class="matrix">
+        <span></span><span>Predicted normal</span><span>Predicted pneumonia</span>
+        <span>Actual normal</span>
+        <div class="cell" style="--share:{{ c.tn / t.counts.normal }}"><b>{{ c.tn }}</b>{{ ui.pct(c.tn / t.counts.normal) }}</div>
+        <div class="cell" style="--share:{{ c.fp / t.counts.normal }}"><b>{{ c.fp }}</b>{{ ui.pct(c.fp / t.counts.normal) }}</div>
+        <span>Actual pneumonia</span>
+        <div class="cell" style="--share:{{ c.fn / t.counts.pneumonia }}"><b>{{ c.fn }}</b>{{ ui.pct(c.fn / t.counts.pneumonia) }}</div>
+        <div class="cell" style="--share:{{ c.tp / t.counts.pneumonia }}"><b>{{ c.tp }}</b>{{ ui.pct(c.tp / t.counts.pneumonia) }}</div>
+      </div></div>
+    <div class="card"><h3>Classification report</h3>
+      <div class="scroll"><table><thead><tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1</th><th>Images</th></tr></thead><tbody>
+        {%- for key in ["normal", "pneumonia"] %}{% set r = t.per_class[key] %}
+        <tr><th>{{ key | title }}</th><td>{{ ui.pct(r.precision) }}</td><td>{{ ui.pct(r.recall) }}</td><td>{{ ui.pct(r["f1-score"]) }}</td><td>{{ r.support | int }}</td></tr>
+        {%- endfor %}</tbody></table></div>
+      {% set e = evaluation.errors %}{% set s = t.selective %}
+      <h3 style="margin-top:1.25rem">Errors</h3>
+      <p>{{ e.false_positives }} normal images were called pneumonia, and {{ e.false_negatives }} pneumonia images were missed ({{ e.missed_by_subtype.bacteria.missed }} bacterial, {{ e.missed_by_subtype.virus.missed }} viral). {{ e.errors_flagged_uncertain }} of these {{ e.false_positives + e.false_negatives }} errors were flagged as uncertain.</p>
+      <p>The model gave a definite answer for {{ ui.pct(s.coverage) }} of test images. Among those, accuracy was {{ ui.pct(s.accuracy) }}.</p></div>
+    <div class="card"><h3>ROC curve</h3><p class="small muted">Orange dot: the threshold in use. Dashed line: chance.</p><div class="chart" id="roc"></div></div>
+    <div class="card"><h3>Precision-recall curve</h3><p class="small muted">Orange dot: the threshold in use. Dashed line: share of pneumonia images.</p><div class="chart" id="pr"></div></div>
+    <div class="card"><h3>Predicted probabilities</h3><div class="chart" id="scores"></div></div>
+    <div class="card"><h3>Dataset distribution</h3>{% if eda %}<div class="chart" id="dataset"></div><p class="small muted">The published validation folder is too small for model selection. It is merged with the training folder, and {{ selection.record.data.validation_images }} images are held out by patient.</p>{% else %}<p class="muted">Run <code>python scripts/run_eda.py</code> to create this chart.</p>{% endif %}</div>
+  </div>
+</section>
+
+<section>
+  <h2>Model comparison</h2>
+  <p class="muted">Validation results averaged over three or more training seeds. The deployed configuration is highlighted. It was chosen by stressed log loss: the mean over the validation images and seven altered copies of them (exposure, contrast, framing and sharpness), because plain validation scores are too close to perfect to rank models.</p>
+  <div class="card scroll"><table>
+    <thead><tr><th>Configuration</th><th>Seeds</th><th>Stressed log loss</th><th>Log loss</th><th>ROC-AUC</th><th>PR-AUC</th><th>Accuracy</th><th>Precision</th><th>Sensitivity</th><th>Specificity</th><th>F1</th><th>Size</th><th>CPU time</th></tr></thead><tbody>
+    {%- for r in evaluation.comparison %}
+    <tr{% if r.run == evaluation.model.run %} class="selected"{% endif %}><th>{{ r.run }}</th><td>{{ r.seeds | length }}</td><td>{{ "%.3f" | format(r.stress_log_loss) }} ± {{ "%.3f" | format(r.stress_log_loss_std) }}</td><td>{{ "%.4f" | format(r.log_loss) }}</td><td>{{ "%.4f" | format(r.roc_auc) }}</td><td>{{ "%.4f" | format(r.pr_auc) }}</td><td>{{ ui.pct(r.accuracy) }}</td><td>{{ ui.pct(r.precision) }}</td><td>{{ ui.pct(r.recall) }}</td><td>{{ ui.pct(r.specificity) }}</td><td>{{ ui.pct(r.f1) }}</td><td>{{ "%.0f" | format(r.size_mb) }} MB</td><td>{{ "%.0f" | format(r.cpu_ms) }} ms</td></tr>
+    {%- endfor %}</tbody></table></div>
+  <details><summary>All {{ evaluation.experiments | length }} experiments</summary>
+    <p class="muted" style="margin-top:.75rem">Rows with one seed show a single run. Differences smaller than the spread between seeds are not meaningful.</p>
+    <div class="card scroll"><table><thead><tr><th>Experiment</th><th>Seeds</th><th>Log loss</th><th>ROC-AUC</th><th>Sensitivity</th><th>Specificity</th></tr></thead><tbody>
+    {%- for r in evaluation.experiments %}<tr><th>{{ r.run }}</th><td>{{ r.seeds | length }}</td><td>{{ "%.4f" | format(r.log_loss) }}</td><td>{{ "%.4f" | format(r.roc_auc) }}</td><td>{{ ui.pct(r.recall) }}</td><td>{{ ui.pct(r.specificity) }}</td></tr>{% endfor %}</tbody></table></div></details>
+</section>
+
+<section>
+  <h2>Robustness on altered validation images</h2>
+  <p>Each row shows the same {{ v.counts.normal + v.counts.pneumonia }} validation images, from about {{ v.patients }} patients, with one property changed. The copies are not new patients. They test whether the model depends on exposure, framing or sharpness, and they do not replace the original validation result in the first row. An interval of 100.0 to 100.0% means that no error was observed, not that errors are impossible.</p>
+  <div class="card scroll"><table><thead><tr><th>Validation images</th><th>ROC-AUC</th><th>Sensitivity (95% interval)</th><th>Specificity (95% interval)</th><th>Flagged uncertain</th></tr></thead><tbody>
+    {%- for name, r in evaluation.validation_stress.items() %}<tr{% if name == "original" %} class="selected"{% endif %}><th>{{ "Original, unaltered" if name == "original" else name | capitalize }}</th><td>{{ "%.4f" | format(r.metrics.roc_auc) }}</td>{% for key in ["recall", "specificity"] %}{% set ci = r.intervals_95[key] %}<td>{{ ui.pct(r.metrics[key]) }} ({{ "%.1f to %.1f%%" | format(ci[0] * 100, ci[1] * 100) }})</td>{% endfor %}<td>{{ r.uncertain }}</td></tr>{% endfor %}</tbody></table></div>
+</section>
+
+{% if shortcuts %}
+<section>
+  <h2>Why validation scores look too good</h2>
+  <p>In this dataset the two classes also differ in ways unrelated to the lungs. A linear model that sees only a coarse thumbnail or the outer edge of the picture already separates the validation images well, and then does much worse on the test images.</p>
+  <div class="card scroll"><table><thead><tr><th>What the linear model sees</th><th>Validation ROC-AUC</th><th>Test ROC-AUC</th><th>Validation specificity</th><th>Test specificity</th></tr></thead><tbody>
+    {%- for name, r in shortcuts.simple_probes.items() %}<tr><th>{{ name }}</th><td>{{ "%.3f" | format(r.validation.roc_auc) }}</td><td>{{ "%.3f" | format(r.test.roc_auc) }}</td><td>{{ ui.pct(r.validation.specificity) }}</td><td>{{ ui.pct(r.test.specificity) }}</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% endif %}
+
+<section>
+  <h2>Training history</h2>
+  <p class="muted">The deployed run. The orange dot marks the epoch that was kept, chosen by the lowest validation loss. Training accuracy is measured on augmented images.</p>
+  <div class="grid two">
+    <div class="card"><h3>Loss</h3><div class="chart" id="history-loss"></div></div>
+    <div class="card"><h3>Accuracy</h3><div class="chart" id="history-accuracy"></div></div>
+  </div>
+  <details><summary>Show the numbers</summary><div class="card scroll" style="margin-top:.75rem"><table><thead><tr><th>Epoch</th><th>Stage</th><th>Training loss</th><th>Validation loss</th><th>Training accuracy</th><th>Validation accuracy</th></tr></thead><tbody>
+    {%- for r in selection.history %}<tr><td>{{ r.epoch }}</td><td>{{ r.stage }}</td><td>{{ "%.4f" | format(r.train_loss) }}</td><td>{{ "%.4f" | format(r.val_loss) }}</td><td>{{ ui.pct(r.train_accuracy) }}</td><td>{{ ui.pct(r.val_accuracy) }}</td></tr>{% endfor %}</tbody></table></div></details>
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if evaluation %}
+<script type="application/json" id="chart-data">{{ {
+  "history": selection.history, "roc": evaluation.test.roc_curve, "pr": evaluation.test.pr_curve,
+  "metrics": evaluation.test.metrics, "histogram": evaluation.test.score_histogram,
+  "positiveShare": evaluation.test.counts.pneumonia / (evaluation.test.counts.pneumonia + evaluation.test.counts.normal),
+  "counts": eda.counts if eda else none } | tojson }}</script>
+<script src="{{ url_for('static', filename='charts.js') }}"></script>{% endif %}{% endblock %}

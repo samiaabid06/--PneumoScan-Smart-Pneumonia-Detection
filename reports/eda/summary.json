@@ -1,0 +1,165 @@
+{
+  "total_images": 5856,
+  "counts": {
+    "train": {
+      "normal": 1341,
+      "pneumonia": 3875
+    },
+    "val": {
+      "normal": 8,
+      "pneumonia": 8
+    },
+    "test": {
+      "normal": 234,
+      "pneumonia": 390
+    }
+  },
+  "pneumonia_subtypes": {
+    "train": {
+      "bacteria": 2530,
+      "virus": 1345
+    },
+    "val": {
+      "bacteria": 8
+    },
+    "test": {
+      "bacteria": 242,
+      "virus": 148
+    }
+  },
+  "pneumonia_share": {
+    "train": 0.7429064417177914,
+    "val": 0.5,
+    "test": 0.625
+  },
+  "colour_modes": {
+    "L": 5573,
+    "RGB": 283
+  },
+  "colour_modes_by_class": {
+    "NORMAL": {
+      "L": 1583
+    },
+    "PNEUMONIA": {
+      "L": 3990,
+      "RGB": 283
+    }
+  },
+  "dimensions_p5_p50_p95": {
+    "normal": {
+      "width": [
+        1252.4,
+        1654.0,
+        2279.6
+      ],
+      "height": [
+        927.1,
+        1323.0,
+        2035.6
+      ]
+    },
+    "pneumonia": {
+      "width": [
+        816.6,
+        1160.0,
+        1709.6
+      ],
+      "height": [
+        480.0,
+        776.0,
+        1320.0
+      ]
+    }
+  },
+  "pixel_statistics": {
+    "train": {
+      "normal": {
+        "mean": 122.4,
+        "contrast": 61.4
+      },
+      "pneumonia": {
+        "mean": 123.2,
+        "contrast": 55.3
+      }
+    },
+    "val": {
+      "normal": {
+        "mean": 123.8,
+        "contrast": 64.6
+      },
+      "pneumonia": {
+        "mean": 126.1,
+        "contrast": 59.1
+      }
+    },
+    "test": {
+      "normal": {
+        "mean": 124.1,
+        "contrast": 60.2
+      },
+      "pneumonia": {
+        "mean": 119.2,
+        "contrast": 56.0
+      }
+    }
+  },
+  "quality": {
+    "corrupted": [],
+    "smaller_than_224": 41,
+    "very_low_contrast": [],
+    "over_30_percent_black": 6
+  },
+  "duplicates": {
+    "exact_groups": 30,
+    "exact_across_splits": 0,
+    "exact_across_classes": 0,
+    "near_pairs": 7,
+    "near_pairs_across_splits": 4,
+    "near_pairs_train_test": [
+      [
+        "train/PNEUMONIA/person1126_virus_1853.jpeg",
+        "test/PNEUMONIA/person74_virus_135.jpeg"
+      ],
+      [
+        "train/PNEUMONIA/person1127_virus_1854.jpeg",
+        "test/PNEUMONIA/person1664_virus_2877.jpeg"
+      ],
+      [
+        "train/PNEUMONIA/person1579_bacteria_4133.jpeg",
+        "test/PNEUMONIA/person74_virus_135.jpeg"
+      ],
+      [
+        "train/PNEUMONIA/person82_virus_154.jpeg",
+        "test/PNEUMONIA/person1664_virus_2877.jpeg"
+      ]
+    ],
+    "near_duplicate_rule": "at most 10 of 256 difference-hash bits differ"
+  },
+  "leakage": {
+    "groups_per_split": {
+      "train": 2846,
+      "val": 15,
+      "test": 427
+    },
+    "person_number_shared_train_test": 170,
+    "person_number_and_type_shared_train_test": 0
+  },
+  "shortcut_features": {
+    "image size": {
+      "validation_roc_auc": 0.8945871954980609,
+      "test_roc_auc": 0.8832018408941484
+    },
+    "file size": {
+      "validation_roc_auc": 0.9992817852284345,
+      "test_roc_auc": 0.7897490685952224
+    },
+    "exposure": {
+      "validation_roc_auc": 0.8937464617360518,
+      "test_roc_auc": 0.6450252027175104
+    },
+    "all three": {
+      "validation_roc_auc": 0.9995352727948694,
+      "test_roc_auc": 0.738488932719702
+    }
+  }
+}

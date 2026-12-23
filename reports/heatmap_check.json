@@ -1,0 +1,44 @@
+{
+  "regions_hidden": {
+    "nothing": {
+      "area_hidden": 0.0,
+      "roc_auc": 0.9996732683221072,
+      "sensitivity": 0.95578231292517,
+      "specificity": 1.0,
+      "mean_logit_change_normal": 0.0,
+      "mean_logit_change_pneumonia": 0.0
+    },
+    "outer frame": {
+      "area_hidden": 0.35427295918367346,
+      "roc_auc": 0.9954173787741698,
+      "sensitivity": 0.9761904761904762,
+      "specificity": 0.9655172413793104,
+      "mean_logit_change_normal": 7.957230828996069,
+      "mean_logit_change_pneumonia": -2.629593455669831
+    },
+    "centre": {
+      "area_hidden": 0.3578603316326531,
+      "roc_auc": 0.9955933112161122,
+      "sensitivity": 0.9880952380952381,
+      "specificity": 0.9113300492610837,
+      "mean_logit_change_normal": 8.142992204816764,
+      "mean_logit_change_pneumonia": -0.3945942988910643
+    },
+    "everything except the outer frame": {
+      "area_hidden": 0.6457270408163265,
+      "roc_auc": 0.9581867229650481,
+      "sensitivity": 1.0,
+      "specificity": 0.2019704433497537,
+      "mean_logit_change_normal": 13.137034085712262,
+      "mean_logit_change_pneumonia": -0.04472910830763732
+    }
+  },
+  "heatmap_test": {
+    "images": 562,
+    "share_hidden": 0.2,
+    "mean_logit": 8.668626244382077,
+    "hottest_hidden": 5.525443220451421,
+    "coolest_hidden": 7.829526689977408
+  },
+  "checkpoint_sha256": "715a82e3f286746fd0dba55df79426ef7885c82d755dda1afece41bc9d373fef"
+}

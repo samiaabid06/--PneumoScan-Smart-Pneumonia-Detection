@@ -1,0 +1,46 @@
+{%- macro icon(name) -%}
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+{%- if name == "lungs" %}<path d="M12 3v9M12 12l-3 2M12 12l3 2M9 7c-3 0-6 5-6 10 0 3 1 4 3 4s3-1 3-4zM15 7c3 0 6 5 6 10 0 3-1 4-3 4s-3-1-3-4z"/>
+{%- elif name == "theme" %}<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>
+{%- elif name == "alert" %}<path d="M12 3 2 20h20zM12 10v4M12 17v.01"/>
+{%- elif name == "info" %}<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>
+{%- elif name == "upload" %}<path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/>
+{%- elif name == "image" %}<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 5 5 3-3 5 5M15 9v.01"/>
+{%- elif name == "download" %}<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>{% endif %}</svg>
+{%- endmacro -%}
+{%- macro tip(text) -%}
+<button type="button" class="tip" aria-label="{{ text }}">{{ icon("info") }}<span aria-hidden="true">{{ text }}</span></button>
+{%- endmacro -%}
+{%- macro pct(x) -%}{{ "%.1f" | format(x * 100) }}%{%- endmacro -%}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} | PneumoScan</title>
+  <meta name="description" content="Chest X-ray classification with a fine-tuned convolutional network and Grad-CAM. For research and education.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b6b74' stroke-width='2'%3E%3Cpath d='M12 3v9M9 7c-3 0-6 5-6 10 0 3 1 4 3 4s3-1 3-4zM15 7c3 0 6 5 6 10 0 3-1 4-3 4s-3-1-3-4z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='theme.js') }}"></script>
+</head>
+<body data-ready="{{ 'true' if model_ready else 'false' }}" data-max-mb="{{ max_upload_mb }}">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="{{ url_for('home') }}">{{ icon("lungs") }}PneumoScan</a>
+  <nav aria-label="Main">
+    {%- for key, name in [("home", "Overview"), ("analyze", "X-ray analysis"), ("performance", "Performance"), ("model", "Model"), ("about", "About")] %}
+    <a href="{{ url_for(key) }}"{% if active == key %} aria-current="page"{% endif %}>{{ name }}</a>
+    {%- endfor %}
+  </nav>
+  <button class="icon-button" id="theme" type="button" aria-label="Switch between light and dark theme" title="Switch theme">{{ icon("theme") }}</button>
+</div></header>
+<main id="main" class="wrap">
+  {% if not model_ready %}
+  <div class="notice bad" role="alert">{{ icon("alert") }}<p><strong>The model is not available, so images cannot be analysed.</strong> {{ model_error }}</p></div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer><div class="wrap">For research and education only. PneumoScan is not a medical device and does not provide a diagnosis.</div></footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

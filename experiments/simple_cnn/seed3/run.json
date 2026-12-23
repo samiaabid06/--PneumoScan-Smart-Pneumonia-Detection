@@ -1,0 +1,71 @@
+{
+  "run": "simple_cnn",
+  "config": {
+    "architecture": "simple_cnn",
+    "pretrained": false,
+    "seed": 3,
+    "head_epochs": 0,
+    "epochs": 30,
+    "patience": 6,
+    "unfreeze_blocks": 2,
+    "batch_size": 32,
+    "optimiser": "adamw",
+    "head_learning_rate": 0.001,
+    "backbone_learning_rate": 0.0001,
+    "weight_decay": 0.0001,
+    "cosine_schedule": true,
+    "dropout": 0.2,
+    "augment": true,
+    "class_weighting": true
+  },
+  "best_epoch": 27,
+  "best_stage": 1,
+  "relative_weight_change": {},
+  "epochs_run": 30,
+  "training_seconds": 48,
+  "parameters": 1625281,
+  "decision_rule": {
+    "temperature": 0.9553830661883559,
+    "threshold": 0.3901434599047905,
+    "uncertain_band": [
+      0.18641214499530037,
+      0.5598747481969953
+    ]
+  },
+  "validation": {
+    "roc_auc": 0.9978301665493784,
+    "pr_auc": 0.9992374966825732,
+    "accuracy": 0.9785082174462706,
+    "balanced_accuracy": 0.9807060755336617,
+    "precision": 0.9948006932409013,
+    "recall": 0.9761904761904762,
+    "specificity": 0.9852216748768473,
+    "f1": 0.9854077253218884,
+    "loss": 0.03290959447622299,
+    "log_loss": 0.0737589262071434
+  },
+  "data": {
+    "split": {
+      "validation_fraction": 0.15,
+      "seed": 42,
+      "exclude": [
+        "train/PNEUMONIA/person1126_virus_1853.jpeg",
+        "train/PNEUMONIA/person1127_virus_1854.jpeg",
+        "train/PNEUMONIA/person1579_bacteria_4133.jpeg",
+        "train/PNEUMONIA/person82_virus_154.jpeg"
+      ]
+    },
+    "train_images": 4437,
+    "validation_images": 791,
+    "train_normal": 1146,
+    "train_fingerprint": "e129702196362c66",
+    "validation_fingerprint": "84ab181bbf85c3f3"
+  },
+  "environment": {
+    "python": "3.14.3",
+    "torch": "2.11.0+cu126",
+    "torchvision": "0.26.0+cu126",
+    "device": "NVIDIA GeForce RTX 2050"
+  },
+  "finished": "2026-12-23T19:21:32+00:00"
+}
