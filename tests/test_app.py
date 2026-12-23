@@ -66,6 +66,26 @@ def test_upload_to_prediction_to_pdf(client, xray):
     assert pdf.status_code == 200 and pdf.data.startswith(b"%PDF")
 
 
+def test_pdf_from_a_process_that_does_not_hold_the_result(checkpoint_path, xray):
+    client = create_app(Settings(checkpoint=checkpoint_path)).test_client()
+    pdf = client.post("/api/report", data={"file": (io.BytesIO(png(xray)), "x.png"), "reference": "sample"})
+    assert pdf.status_code == 200 and pdf.data.startswith(b"%PDF")
+    assert client.post("/api/report", data={"reference": "sample"}).status_code == 400
+
+
+def test_large_uploads_are_not_written_to_disk(checkpoint_path, monkeypatch):
+    def refuse(*args, **kwargs):
+        raise AssertionError("a temporary file was opened")
+
+    monkeypatch.setattr("tempfile.TemporaryFile", refuse)
+    monkeypatch.setattr("tempfile.SpooledTemporaryFile", refuse)
+    monkeypatch.setattr("werkzeug.formparser.SpooledTemporaryFile", refuse, raising=False)
+    noise = png(Image.effect_noise((900, 900), 80))
+    assert len(noise) > 500 * 1024
+    client = create_app(Settings(checkpoint=checkpoint_path)).test_client()
+    assert upload(client, noise).status_code == 200
+
+
 def test_invalid_uploads(client, xray):
     assert client.post("/api/predict").status_code == 400
     assert "not a readable" in upload(client, b"hello", "x.png").get_json()["error"]

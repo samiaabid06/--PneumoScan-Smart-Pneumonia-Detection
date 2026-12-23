@@ -1,0 +1,32 @@
+# Used by Vercel only: the entry point and the packages the web application needs at runtime.
+# For local use, training and tests, install requirements.txt as described in README.md.
+
+[project]
+name = "pneumoscan"
+version = "1.0.0"
+description = "Chest X-ray classification with calibrated uncertainty and Grad-CAM"
+requires-python = "~=3.12.0"
+dependencies = [
+    "torch==2.11.0",
+    "torchvision==0.26.0",
+    "numpy>=2.0,<3",
+    "scipy>=1.13,<2",
+    "scikit-learn>=1.5,<2",
+    "Pillow>=10.4",
+    "Flask>=3.0,<4",
+    "python-dotenv>=1.0",
+    "reportlab>=4.0",
+]
+
+[tool.vercel]
+entrypoint = "wsgi:app"
+
+# The default Linux build of PyTorch also installs several GB of NVIDIA libraries.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
