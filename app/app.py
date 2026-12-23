@@ -35,14 +35,6 @@ DISPLAY_SIDE = 900  # longest side of images sent back to the browser
 KEPT_RESULTS = 20  # recent analyses held in memory so a PDF can be made from them
 
 
-class AnalysisError(Exception):
-    """No analysis was made. Carries the HTTP status to return."""
-
-    def __init__(self, message: str, status: int) -> None:
-        super().__init__(message)
-        self.status = status
-
-
 class MemoryRequest(Request):
     """Keeps uploads in memory. By default, Werkzeug moves files above 500 KB to a temporary file."""
 
@@ -163,40 +155,28 @@ def create_app(settings: Settings | None = None) -> Flask:
             return jsonify(error="No evaluation exists for this model. Run scripts/evaluate.py."), 404
         return jsonify(evaluation)
 
-    def analyse_upload() -> dict:
-        """Analyse the uploaded file. The two pictures in the result are JPEG bytes."""
+    @app.post("/api/predict")
+    def predict():
         if predictor is None:
-            raise AnalysisError(f"No prediction was made because the model is unavailable. {model_error}", 503)
+            return jsonify(error=f"No prediction was made because the model is unavailable. {model_error}"), 503
         upload = request.files.get("file")
         if upload is None or not upload.filename:
-            raise AnalysisError("Choose an image to analyse.", 400)
+            return jsonify(error="Choose an image to analyse."), 400
         image = load_image(upload.stream)
         prediction = predictor.predict(image)
 
         shown = image.copy()
         shown.thumbnail((DISPLAY_SIDE, DISPLAY_SIDE), Image.Resampling.LANCZOS)
         original, heatmap = as_jpeg(shown), as_jpeg(predictor.overlay(shown, prediction))
-        log.info("Analysed one image in %.0f ms", prediction.seconds * 1000)
-        return {
+        body = {
             **prediction.as_dict(),
             "threshold": predictor.checkpoint.threshold,
             "uncertain_band": predictor.checkpoint.uncertain_band,
             "model": predictor.name,
-            "original": original,
-            "overlay": heatmap,
         }
-
-    def send_report(result: dict, fields, key: str):
-        details = {name: str(fields.get(name, "")).strip()[:80] for name in ("reference", "notes")}
-        pdf = build_report(result, details)
-        return send_file(pdf, mimetype="application/pdf", as_attachment=True,
-                         download_name=f"pneumoscan-{key[:8]}.pdf")
-
-    @app.post("/api/predict")
-    def predict():
-        result = analyse_upload()
-        return jsonify({**result, "id": results.add(result), "original": data_url(result["original"]),
-                        "overlay": data_url(result["overlay"])})
+        key = results.add({**body, "original": original, "overlay": heatmap})
+        log.info("Analysed one image in %.0f ms", prediction.seconds * 1000)
+        return jsonify({**body, "id": key, "original": data_url(original), "overlay": data_url(heatmap)})
 
     @app.post("/api/report/<key>")
     def report(key: str):
@@ -204,16 +184,11 @@ def create_app(settings: Settings | None = None) -> Flask:
         if result is None:
             return jsonify(error="This analysis is no longer in memory. Analyse the image again."), 404
         fields = request.get_json(silent=True)
-        return send_report(result, fields if isinstance(fields, dict) else {}, key)
-
-    @app.post("/api/report")
-    def report_from_upload():
-        """For hosts where the next request may reach another process that does not hold the result."""
-        return send_report(analyse_upload(), request.form, uuid.uuid4().hex)
-
-    @app.errorhandler(AnalysisError)
-    def not_analysed(error: AnalysisError):
-        return jsonify(error=str(error)), error.status
+        fields = fields if isinstance(fields, dict) else {}
+        details = {name: str(fields.get(name, "")).strip()[:80] for name in ("reference", "notes")}
+        pdf = build_report(result, details)
+        return send_file(pdf, mimetype="application/pdf", as_attachment=True,
+                         download_name=f"pneumoscan-{key[:8]}.pdf")
 
     @app.errorhandler(InvalidImageError)
     def invalid_image(error: InvalidImageError):

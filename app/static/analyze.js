@@ -101,18 +101,10 @@ $("download").addEventListener("click", async () => {
   button.disabled = true;
   $("report-error").textContent = "";
   try {
-    const reference = $("reference").value;
-    let response = await fetch("/api/report/" + resultId, {
+    const response = await fetch("/api/report/" + resultId, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ reference }),
+      body: JSON.stringify({ reference: $("reference").value }),
     });
-    if (response.status === 404 && file) {
-      // This server process does not hold the result, so send the image again.
-      const form = new FormData();
-      form.append("file", file);
-      form.append("reference", reference);
-      response = await fetch("/api/report", { method: "POST", body: form });
-    }
     if (!response.ok) $("report-error").textContent = await readError(response);
     else {
       const link = document.createElement("a");

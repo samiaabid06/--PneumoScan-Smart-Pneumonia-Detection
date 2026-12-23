@@ -66,13 +66,6 @@ def test_upload_to_prediction_to_pdf(client, xray):
     assert pdf.status_code == 200 and pdf.data.startswith(b"%PDF")
 
 
-def test_pdf_from_a_process_that_does_not_hold_the_result(checkpoint_path, xray):
-    client = create_app(Settings(checkpoint=checkpoint_path)).test_client()
-    pdf = client.post("/api/report", data={"file": (io.BytesIO(png(xray)), "x.png"), "reference": "sample"})
-    assert pdf.status_code == 200 and pdf.data.startswith(b"%PDF")
-    assert client.post("/api/report", data={"reference": "sample"}).status_code == 400
-
-
 def test_large_uploads_are_not_written_to_disk(checkpoint_path, monkeypatch):
     def refuse(*args, **kwargs):
         raise AssertionError("a temporary file was opened")

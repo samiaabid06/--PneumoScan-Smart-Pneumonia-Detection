@@ -357,9 +357,6 @@ app/                 Web application
   pdf_generator.py   PDF summary
   templates/         Pages
   static/            Styles, charts and upload logic
-wsgi.py              Vercel entry point
-vercel.json          Vercel function settings
-pyproject.toml       Runtime packages and entry point for Vercel
 pneumoscan/          Reusable package
   data.py            Loading, caching and patient-grouped splitting
   preprocessing.py   Image validation and preprocessing
@@ -440,17 +437,8 @@ python scripts/predict.py xray.jpeg --overlay overlay.jpg  # command line
 |---|---|
 | `POST /api/predict` | Send an image as the form field `file` |
 | `POST /api/report/<id>` | PDF summary of a recent analysis |
-| `POST /api/report` | PDF summary from an image sent as `file`, for hosts that run several processes |
 | `GET /api/metrics` | Evaluation results |
 | `GET /api/health` | Model status and checkpoint fingerprint |
-
-## Deployment on Vercel
-
-The repository is prepared for Vercel, but a deployment has not been tested. `wsgi.py` exports the Flask `app`, `pyproject.toml` lists the runtime packages with the CPU build of PyTorch, and `vercel.json` leaves training and test files out of the function.
-
-- **Size.** The function is about 950 MB uncompressed, of which PyTorch is 660 MB. This exceeds the standard 500 MB limit for Python, so the project needs Vercel's large functions beta. Set `VERCEL_SUPPORT_LARGE_FUNCTIONS=1` in the project settings and keep Fluid compute enabled.
-- **Uploads.** Vercel rejects request bodies above 4.5 MB by default. The Vercel entry point therefore limits uploads to 4 MB. The local limit stays at 16 MB.
-- **PDF summaries.** Recent results are held in the memory of one process. If another instance receives the PDF request, the page sends the image again and the server repeats the analysis.
 
 ## Testing
 
@@ -458,7 +446,7 @@ The repository is prepared for Vercel, but a deployment has not been tested. `ws
 python -m pytest
 ```
 
-The 61 tests cover preprocessing, data loading and splitting, model construction, freezing and fine-tuning, checkpoints, calibration, confidence intervals, inference, Grad-CAM, invalid files, the web application, the Vercel entry point and the command line. They use synthetic images, so they run without the dataset.
+The 56 tests cover preprocessing, data loading and splitting, model construction, freezing and fine-tuning, checkpoints, calibration, confidence intervals, inference, Grad-CAM, invalid files, the web application and the command line. They use synthetic images, so they run without the dataset.
 
 ## Limitations
 
